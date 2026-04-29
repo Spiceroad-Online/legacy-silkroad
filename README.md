@@ -28,6 +28,8 @@ Detailed import notes and refresh commands live in [docs/upstreams.md](docs/upst
 
 - Both archived projects target `net48` / `x86`.
 - The legacy snapshots were last maintained with Visual Studio 2022.
+- Git LFS is required for committed archive payloads and binary dependencies in this repository.
+- After cloning, run `git lfs pull` if your Git client did not fetch LFS content automatically.
 - Build outputs (`bin/`, `obj/`, `Debug/`, `Release/`) are intentionally excluded from source control.
 
 ## Maintenance
