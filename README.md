@@ -15,6 +15,7 @@ No new feature work should start here. These projects are kept for build archaeo
 | `InstallerWinForms/` | Retired WinForms installer, based on `Komiks8457/SRO_Installer` with Spiceroad downstream changes applied on top |
 | `LauncherWPF/` | Retired WPF launcher, based on the `SilkroadLauncher/` project inside `JellyBitz/SilkroadLauncher`, with Spiceroad downstream changes applied on top |
 | `Assets/` | Archived runtime payloads used by the legacy launcher |
+| `legacy-silkroad.sln` | Convenience solution for opening both archived applications and the shared installer dependency in Visual Studio |
 
 ## Provenance
 
@@ -43,3 +44,15 @@ pwsh ./scripts/update-upstreams.ps1
 ```
 
 If you need to re-apply the archived downstream layer from the original local source, mirror the folders from `C:\Dev\spiceroad\legacy` back onto this repo and review the resulting diff before committing.
+
+## Governance
+
+- Contribution expectations live in [CONTRIBUTING.md](CONTRIBUTING.md).
+- Security reporting guidance lives in [SECURITY.md](SECURITY.md).
+- Support and issue-routing expectations live in [SUPPORT.md](SUPPORT.md).
+
+## Licensing
+
+This archive intentionally does not declare a single repo-wide root license.
+
+The contents originate from multiple upstream projects and downstream historical snapshots with mixed provenance. Review upstream repositories and any project-level notices, such as [LauncherWPF/LICENSE](LauncherWPF/LICENSE), before redistributing or reusing code or assets from this repository.

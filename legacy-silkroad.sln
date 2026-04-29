@@ -1,0 +1,44 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InstallerWinForms", "InstallerWinForms\InstallerWinForms.csproj", "{1534D15C-D1B9-2B1D-0369-A1DACB890B9D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LauncherWPF", "LauncherWPF\LauncherWPF.csproj", "{1B52C433-D32F-CAFC-1232-63929C80D0A1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "InstallerWinForms (1)", "InstallerWinForms (1)", "{519F131D-56D4-0038-934A-B2A42E791B5B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Classes", "Classes", "{75FCE559-4F3F-F6AC-33CC-F4BF450B3221}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SevenZipExtractor", "InstallerWinForms\Classes\SevenZipExtractor\SevenZipExtractor.csproj", "{57BC35BB-5000-CDEF-940A-E53A348241A0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1534D15C-D1B9-2B1D-0369-A1DACB890B9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1534D15C-D1B9-2B1D-0369-A1DACB890B9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1534D15C-D1B9-2B1D-0369-A1DACB890B9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1534D15C-D1B9-2B1D-0369-A1DACB890B9D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1B52C433-D32F-CAFC-1232-63929C80D0A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1B52C433-D32F-CAFC-1232-63929C80D0A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1B52C433-D32F-CAFC-1232-63929C80D0A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1B52C433-D32F-CAFC-1232-63929C80D0A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{57BC35BB-5000-CDEF-940A-E53A348241A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{57BC35BB-5000-CDEF-940A-E53A348241A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{57BC35BB-5000-CDEF-940A-E53A348241A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{57BC35BB-5000-CDEF-940A-E53A348241A0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{75FCE559-4F3F-F6AC-33CC-F4BF450B3221} = {519F131D-56D4-0038-934A-B2A42E791B5B}
+		{57BC35BB-5000-CDEF-940A-E53A348241A0} = {75FCE559-4F3F-F6AC-33CC-F4BF450B3221}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {EB14C3A8-4103-42C0-A0EB-794A0B6D3E20}
+	EndGlobalSection
+EndGlobal
