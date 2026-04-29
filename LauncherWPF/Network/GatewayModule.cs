@@ -1,9 +1,10 @@
-﻿using SilkroadSecurityAPI;
-using SRO.Data.Download;
-using SRO.Data.Gateway;
+﻿using Pk2WriterAPI;
+using SilkroadCommon;
+using SilkroadCommon.Download;
+using SilkroadSecurityAPI;
 
-using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace SilkroadLauncher.Network
 {
@@ -95,25 +96,33 @@ namespace SilkroadLauncher.Network
                             // Start downloader protocol
                             if (DownloadModule.DownloadFiles.Count > 0)
                             {
-                                // Start downloading patch
-                                LauncherViewModel.Instance.IsUpdating = true;
-                                System.Diagnostics.Debug.WriteLine("Downloading updates...");
-
-                                var downloadSession = new Client();
-                                // Packet handlers
-                                downloadSession.RegisterHandler(DownloadModule.Opcode.SERVER_READY, DownloadModule.Server_Ready);
-                                downloadSession.RegisterHandler(DownloadModule.Opcode.SERVER_FILE_CHUNK, DownloadModule.Server_FileChunk);
-                                downloadSession.RegisterHandler(DownloadModule.Opcode.SERVER_FILE_COMPLETED, DownloadModule.Server_FileCompleted);
-                                // Event handlers
-                                downloadSession.OnConnect += (_s, _e) =>
+                                // Try to load the GFXFileManager
+                                if (Pk2Writer.Initialize("GFXFileManager.dll"))
                                 {
-                                    System.Diagnostics.Debug.WriteLine("Download: Session established");
-                                };
-                                downloadSession.OnDisconnect += (_s, _e) => {
-                                    System.Diagnostics.Debug.WriteLine("Download: Session disconnected [" + _e.Exception.Message + "]");
-                                };
+                                    // Start downloading patch
+                                    LauncherViewModel.Instance.IsUpdating = true;
+                                    System.Diagnostics.Debug.WriteLine("Downloading updates...");
 
-                                downloadSession.Start(DownloadServerIP, DownloadServerPort, 10000, out _);
+                                    var downloadSession = new Client();
+                                    // Packet handlers
+                                    downloadSession.RegisterHandler(DownloadModule.Opcode.SERVER_READY, DownloadModule.Server_Ready);
+                                    downloadSession.RegisterHandler(DownloadModule.Opcode.SERVER_FILE_CHUNK, DownloadModule.Server_FileChunk);
+                                    downloadSession.RegisterHandler(DownloadModule.Opcode.SERVER_FILE_COMPLETED, DownloadModule.Server_FileCompleted);
+                                    // Event handlers
+                                    downloadSession.OnConnect += (_s, _e) =>
+                                    {
+                                        System.Diagnostics.Debug.WriteLine("Download: Session established");
+                                    };
+                                    downloadSession.OnDisconnect += (_s, _e) => {
+                                        System.Diagnostics.Debug.WriteLine("Download: Session disconnected [" + _e.Exception.Message + "]");
+                                    };
+
+                                    downloadSession.Start(DownloadServerIP, DownloadServerPort, 10000, out _);
+                                }
+                                else
+                                {
+                                    LauncherViewModel.Instance.ShowMessage(LauncherSettings.MSG_ERR_GFXDLL_NOT_FOUND);
+                                }
                             }
                         }
                         break;
@@ -121,7 +130,7 @@ namespace SilkroadLauncher.Network
                             LauncherViewModel.Instance.ShowMessage(LauncherSettings.MSG_PATCH_UNABLE);
                             break;
                         case 5:
-                            LauncherViewModel.Instance.ShowMessage(string.Format(LauncherSettings.MSG_PATCH_TOO_OLD, LauncherViewModel.Instance.Assets.LinkWebsite));
+                            LauncherViewModel.Instance.ShowMessage(LauncherSettings.MSG_PATCH_TOO_OLD);
                             break;
                         case 1:
                             LauncherViewModel.Instance.ShowMessage(LauncherSettings.MSG_PATCH_TOO_NEW);
@@ -135,9 +144,9 @@ namespace SilkroadLauncher.Network
 
             var s = (Client)sender;
             // Request shard list just for fun c:
-            System.Diagnostics.Debug.WriteLine("CLIENT_SHARD_LIST_REQUEST");
-            s.Send(new Packet(Opcode.CLIENT_SHARD_LIST_REQUEST, true));
-            s.Send(new Packet(Opcode.CLIENT_SHARD_LIST_PING_REQUEST, true)); // Not even sure what is this..
+            //System.Diagnostics.Debug.WriteLine("CLIENT_SHARD_LIST_REQUEST");
+            //s.Send(new Packet(Opcode.CLIENT_SHARD_LIST_REQUEST, true));
+            //s.Send(new Packet(Opcode.CLIENT_SHARD_LIST_PING_REQUEST, true)); // Not even sure what is this..
             // Request notice
             System.Diagnostics.Debug.WriteLine("CLIENT_WEB_NOTICE_REQUEST");
             Packet packet = new Packet(Opcode.CLIENT_WEB_NOTICE_REQUEST);
@@ -158,7 +167,13 @@ namespace SilkroadLauncher.Network
                 {
                     Subject = p.ReadAscii(),
                     Article = p.ReadAscii(),
-                    Date = new DateTime(p.ReadUShort(), p.ReadUShort(), p.ReadUShort(), p.ReadUShort(), p.ReadUShort(), p.ReadUShort(), p.ReadInt() / 1000000)
+                    Year = p.ReadUShort(),
+                    Month = p.ReadUShort(),
+                    Day = p.ReadUShort(),
+                    Hour = p.ReadUShort(),
+                    Minute = p.ReadUShort(),
+                    Second = p.ReadUShort(),
+                    MicroSecond = p.ReadUInt()
                 }));
             }
             // Set the GUI

@@ -1,17 +1,17 @@
-﻿using System;
-using System.IO;
+﻿using SevenZipExtractor;
+using SRO_Installer_Boobies.Classes;
+using SRO_Installer_Boobies.Properties;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using SevenZipExtractor;
-using SRO_Installer_Boobies.Classes;
-using SRO_Installer_Boobies.Properties;
 
 namespace SRO_Installer_Boobies
 {
@@ -44,7 +44,7 @@ namespace SRO_Installer_Boobies
         private void Main_Load(object sender, EventArgs e)
         {
             FileList = new Dictionary<string, ulong>();
-            
+
             InstallBtn = ImgBtn(345, 390, Resources.install_normal, Resources.install_press, InstallBtn_MouseClick);
             StartBtn = ImgBtn(345, 390, Resources.start_normal, Resources.start_press, StartBtn_MouseClick);
             SearchBtn = ImgBtn(413, 349, Resources.search_normal, Resources.search_press, SearchBtn_MouseClick);
@@ -52,10 +52,10 @@ namespace SRO_Installer_Boobies
             CancelBtn_2 = ImgBtn(413, 390, Resources.cancel_normal, Resources.cancel_press, CancelBtn_MouseClick);
             CancelBtn_3 = ImgBtn(413, 390, Resources.cancel_normal, Resources.cancel_press, CancelBtn_MouseClick);
             CompleteBtn = ImgBtn(318, 13, Resources.ok_normal, Resources.ok_press, CompleteBtn_MousClick);
-            
+
             InstallDirectoryLabel = TextLabel(372, 17, 34, 360, Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) + @"\Silkroad");
             ExtractingFileLabel = TextLabel(300, 17, 99, 402, "Please wait...");
-            
+
             SlideShow = new PictureBox
             {
                 Size = new Size(500, 317),
@@ -70,7 +70,7 @@ namespace SRO_Installer_Boobies
                 Location = new Point(40, 365),
                 ProgressBarImage = Resources.install_bar
             };
-            
+
             Panel_1 = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -154,7 +154,7 @@ namespace SRO_Installer_Boobies
             var folderSelect = new FolderBrowserDialog();
             if (folderSelect.ShowDialog() == DialogResult.OK)
             {
-                ControlTxtUpdate(InstallDirectoryLabel , folderSelect.SelectedPath + @"\Silkroad");
+                ControlTxtUpdate(InstallDirectoryLabel, folderSelect.SelectedPath + @"\Silkroad");
             }
         }
 
@@ -236,7 +236,7 @@ namespace SRO_Installer_Boobies
 
                     IsExtracting = false;
                 }
-                
+
                 ControlUpdateVisibility(SlideShow, false);
                 ControlEnableDisable(CancelBtn_3, false);
                 ControlUpdateVisibility(Panel_4, true);
@@ -257,7 +257,7 @@ namespace SRO_Installer_Boobies
                 FileSize += e.Completed;
                 return;
             }
-            UpdateProgressBar((int)(100 * (e.Completed+FileSize) / TotalSize));
+            UpdateProgressBar((int)(100 * (e.Completed + FileSize) / TotalSize));
         }
 
         private async void ControlEnableDisable(Control control, bool enable)
@@ -375,19 +375,19 @@ namespace SRO_Installer_Boobies
         }
 
         [SuppressMessage("ReSharper", "SuspiciousTypeConversion.Global")]
-        private void CreateShortcut(string executable)
+        private void CreateShortcut(string executable)
         {
             var fullPath = Path.Combine(InstallDirectoryLabel.Text, executable);
 
-            var link = (IShellLink) new ShellLink();
-            
+            var link = (IShellLink)new ShellLink();
+
             link.SetPath(fullPath);
             link.SetDescription("SROR-Development");
             link.SetWorkingDirectory(Path.GetDirectoryName(fullPath));
-            
-            var file = (IPersistFile) link;
-            var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            file.Save(Path.Combine(desktopPath, Path.GetFileNameWithoutExtension(fullPath) + ".lnk"), false);
+
+            var file = (IPersistFile)link;
+            var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            file.Save(Path.Combine(desktopPath, Path.GetFileNameWithoutExtension(fullPath) + ".lnk"), false);
 
             MyExecutable = fullPath;
         }
@@ -396,7 +396,7 @@ namespace SRO_Installer_Boobies
         {
             return await Task.Run(() =>
             {
-                using(var fileStream = File.OpenRead(filepath))
+                using (var fileStream = File.OpenRead(filepath))
                 {
                     var bytes = new byte[1024];
                     ulong totalBytesRead = 0;
@@ -406,7 +406,7 @@ namespace SRO_Installer_Boobies
                     {
                         bytesRead = fileStream.Read(bytes, 0, bytes.Length);
                         totalBytesRead += (ulong)bytesRead;
-                    } while(bytesRead != 0);
+                    } while (bytesRead != 0);
 
                     return totalBytesRead;
                 }

@@ -7,17 +7,17 @@
     {
         // App
         public static string
-            APP_TITLE = "Silkroad Online Launcher",
+            APP_TITLE = "Spiceroad Online Launcher",
             APP_WEBNOTICE_TIME_FORMAT = "dd.MM";
 
         // Messages
         public static string
-            MSG_INSPECTION = "The server is undergoing inspection or updates.\nConnect to {0} for more information.",
+            MSG_INSPECTION = "The server is undergoing inspection or updates.\nConnect to https://spiceroad.online/ for more information.",
             MSG_PATCH_UNABLE = "We're sorry, the download server is down.\nPlease, try again later.",
-            MSG_PATCH_TOO_OLD = "Your version is too old.\nConnect to {0} to download the new client.",
+            MSG_PATCH_TOO_OLD = "Your version is too old.\nConnect to https://spiceroad.online/ to download the new client.",
             MSG_PATCH_TOO_NEW = "Your version is too new.\nDo you want to talk us about it? ;)",
-            MSG_ERR_FILE_UPDATE = "Fatal error updating file \"{0}\"!",
-            MSG_ERR_FILE_OPEN = "Fatal error opening file \"{0}\"!";
+            MSG_ERR_FILE_UPDATE = "Fatal error updating \"{0}\"!",
+            MSG_ERR_GFXDLL_NOT_FOUND = "\"GFXFileManager.dll\" cannot be found!";
 
         // Languages availables
         public static string[]
@@ -54,7 +54,10 @@
         public static string
             CLIENT_EXECUTABLE = "sro_client.exe",
             CLIENT_BLOWFISH_KEY = "169841",
-            CLIENT_MEDIA_PK2_PATH = "Media.pk2";
+            // uncomment for build
+            // CLIENT_MEDIA_PK2_PATH = "Media.pk2";
+            // uncomment for debug
+            CLIENT_MEDIA_PK2_PATH = "C:\\Program Files (x86)\\Silkroad\\Media.pk2";
 
         // Client restriction
         /// Restrict hosts used to connect (empty = disabled)

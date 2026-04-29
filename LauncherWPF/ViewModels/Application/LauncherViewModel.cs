@@ -1,9 +1,10 @@
-﻿using SilkroadLauncher.Network;
+﻿using Pk2ReaderAPI;
+using SilkroadLauncher.Network;
 using SilkroadLauncher.Utility;
-using SRO.PK2API;
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -36,6 +37,10 @@ namespace SilkroadLauncher
         /// </summary>
         private IWindow m_Window;
         /// <summary>
+        /// Division info
+        /// </summary>
+        private Dictionary<string,List<string>> m_DivisionInfo;
+        /// <summary>
         /// Gateway port
         /// </summary>
         private ushort m_Gateport;
@@ -51,6 +56,10 @@ namespace SilkroadLauncher
         /// Locale type
         /// </summary>
         private byte m_Locale;
+        /// <summary>
+        /// Arguments used to start the game client
+        /// </summary>
+        private string m_ClientArgs;
         /// <summary>
         /// Indicates if the Pk2 has been loaded correctly
         /// </summary>
@@ -119,18 +128,6 @@ namespace SilkroadLauncher
         /// Indicates if the game can be started
         /// </summary>
         private bool m_CanStartGame;
-        /// <summary>
-        /// Keep division info loaded to be selected
-        /// </summary>
-        private List<ServerDivisionVM> mServerDivisions = new List<ServerDivisionVM>();
-        /// <summary>
-        /// The current division being selected
-        /// </summary>
-        private ServerDivisionVM mSelectedServerDivision;
-        /// <summary>
-        /// Indicates if the game has more than one division
-        /// </summary>
-        private bool mHasManyDivisions;
         #endregion
 
         #region Public Properties
@@ -416,42 +413,6 @@ namespace SilkroadLauncher
             }
         }
         /// <summary>
-        /// Server divisions availables
-        /// </summary>
-        public List<ServerDivisionVM> ServerDivisions
-        {
-            get => mServerDivisions;
-            set
-            {
-                mServerDivisions = value;
-                OnPropertyChanged(nameof(ServerDivisions));
-            }
-        }
-        /// <summary>
-        /// Server division being selected
-        /// </summary>
-        public ServerDivisionVM SelectedServerDivision
-        {
-            get => mSelectedServerDivision;
-            set
-            {
-                mSelectedServerDivision = value;
-                OnPropertyChanged(nameof(SelectedServerDivision));
-            }
-        }
-        /// <summary>
-        /// Indicates if the server is using more than one server division
-        /// </summary>
-        public bool HasManyDivisions
-        {
-            get => mHasManyDivisions;
-            set
-            {
-                mHasManyDivisions = value;
-                OnPropertyChanged(nameof(HasManyDivisions));
-            }
-        }
-        /// <summary>
         /// Contains all assets to be displayed
         /// </summary>
         public LauncherAssets Assets { get; private set; }
@@ -518,10 +479,8 @@ namespace SilkroadLauncher
             CommandClose = new RelayCommand(Exit);
             CommandStartGame = new RelayCommand(()=> {
                 // Starts the game but only if is ready and exists
-                if (CanStartGame && File.Exists(LauncherSettings.CLIENT_EXECUTABLE))
-                {
-                    var args = "0 /" + m_Locale + " " + ServerDivisions.FindIndex( o => o == SelectedServerDivision) + " " + SelectedServerDivision.HostIndex;
-                    System.Diagnostics.Process.Start(LauncherSettings.CLIENT_EXECUTABLE, args);
+                if (CanStartGame && File.Exists(LauncherSettings.CLIENT_EXECUTABLE)) { 
+                    System.Diagnostics.Process.Start(LauncherSettings.CLIENT_EXECUTABLE, m_ClientArgs);
                     // Closing launcher
                     CommandClose.Execute(null);
                 }
@@ -595,24 +554,36 @@ namespace SilkroadLauncher
 
             IsCheckingUpdates = true;
 
-            // Find best host in the division server selected
-            ServerDivisionVM division = null;
-            var divisionIdx = 0;
-            for(var i = 0; i < mServerDivisions.Count; i++)
+            // Find the best connection
+            long bestTime = 0;
+            string hostAddress = null;
+
+            var divIdx = 0;
+            foreach (var div in m_DivisionInfo)
             {
-                mServerDivisions[i].CalculatePing();
-                if (division == null || mServerDivisions[i].Ping < division.Ping)
+                for (var hostIdx = 0; hostIdx < div.Value.Count; hostIdx++)
                 {
-                    division = mServerDivisions[i];
-                    divisionIdx = i;
+                    var session = new Client();
+                    // Connect to server and find the time used
+                    if (session.Start(div.Value[hostIdx], m_Gateport, 5000, out var elapsedTime))
+                    {
+                        session.Stop();
+                        // Check the best time
+                        if (hostAddress == null || elapsedTime < bestTime)
+                        {
+                            hostAddress = div.Value[hostIdx];
+                            elapsedTime = bestTime;
+                            m_ClientArgs = "0 /" + m_Locale + " " + divIdx + " " + hostIdx;
+                        }
+                    }
                 }
+                divIdx++;
             }
 
-            // Start gateway connection
-            if (division != null)
-            {
-                SelectedServerDivision = division;
 
+            // Start gateway connection
+            if (hostAddress != null)
+            {
                 m_GatewaySession = new Client();
                 // Packet handlers
                 m_GatewaySession.RegisterHandler(GatewayModule.Opcode.GLOBAL_IDENTIFICATION, GatewayModule.Server_GlobalIdentification);
@@ -627,14 +598,14 @@ namespace SilkroadLauncher
                 m_GatewaySession.OnDisconnect += (s, e) => {
                     System.Diagnostics.Debug.WriteLine("Gateway: Session disconnected [" + e.Exception.Message + "]");
                 };
-                m_GatewaySession.Start(division.Host, m_Gateport, 5000, out _);
+                m_GatewaySession.Start(hostAddress, m_Gateport, 5000, out _);
             }
             else
             {
                 // Not being able to connect to the server
                 IsCheckingUpdates = false;
                 IsUnderInspection = true;
-                ShowMessage(string.Format(LauncherSettings.MSG_INSPECTION,Assets.LinkWebsite));
+                ShowMessage(LauncherSettings.MSG_INSPECTION);
             }
         }
         /// <summary>
@@ -659,33 +630,27 @@ namespace SilkroadLauncher
             CreateMutex(IntPtr.Zero, false, "Silkroad Online Launcher");
             CreateMutex(IntPtr.Zero, false, "Ready");
             // Load Pk2 Data
-            Pk2Stream pk2Stream = null;
+            Pk2Reader pk2Reader = null;
             try
             {
                 // Load pk2 reader
-                pk2Stream = new Pk2Stream(LauncherSettings.CLIENT_MEDIA_PK2_PATH, LauncherSettings.CLIENT_BLOWFISH_KEY, true);
+                pk2Reader = new Pk2Reader(LauncherSettings.CLIENT_MEDIA_PK2_PATH, LauncherSettings.CLIENT_BLOWFISH_KEY);
 
                 // Load assets from client
-                Assets = new LauncherAssets(pk2Stream);
+                Assets = new LauncherAssets(pk2Reader);
 
                 // Extract essential stuffs for the process
-                if (pk2Stream.TryGetDivisionInfo(out var divisionInfo) && pk2Stream.TryGetGateport(out m_Gateport))
+                if (pk2Reader.TryGetDivisionInfo(out m_DivisionInfo) && pk2Reader.TryGetGateport(out m_Gateport))
                 {
                     // Abort operations if host or port is not verified
-                    if (!VerifyHosts(divisionInfo) || !VerifyPort(m_Gateport))
+                    if (!VerifyHosts(m_DivisionInfo) || !VerifyPort(m_Gateport))
                         return;
 
-                    mServerDivisions = new List<ServerDivisionVM>();
-                    foreach (var division in divisionInfo)
-                        mServerDivisions.Add(new ServerDivisionVM(division.Key, division.Value));
-                    mSelectedServerDivision = mServerDivisions[0];
-                    HasManyDivisions = mServerDivisions.Count > 1;
-
                     // Load settings
-                    m_Config.Load(pk2Stream);
+                    m_Config.Load(pk2Reader);
                     // continue extracting
-                    if (pk2Stream.TryGetVersion(out m_Version)
-                    && pk2Stream.TryGetLocale(out m_Locale))
+                    if (pk2Reader.TryGetVersion(out m_Version)
+                    && pk2Reader.TryGetLocale(out m_Locale))
                     {
                         IsLoaded = true;
                         // Force string to be updated
@@ -695,15 +660,14 @@ namespace SilkroadLauncher
             }
             catch (Exception ex)
             {
-                Directory.CreateDirectory("Dump");
-                File.WriteAllText("Dump/error.log", DateTime.Now.ToString() + ":" + ex);
+                File.WriteAllText("error.txt", DateTime.Now.ToString() + ":" + ex.Message);
                 System.Diagnostics.Debug.WriteLine(ex);
                 // Forced shutdown
                 Application.Current.Shutdown();
             }
             finally
             {
-                pk2Stream?.Dispose();
+                pk2Reader?.Close();
             }
         }
         /// <summary>

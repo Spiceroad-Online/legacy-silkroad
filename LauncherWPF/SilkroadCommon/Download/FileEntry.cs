@@ -1,4 +1,4 @@
-﻿namespace SRO.Data.Download
+﻿namespace SilkroadCommon.Download
 {
     public class FileEntry
     {

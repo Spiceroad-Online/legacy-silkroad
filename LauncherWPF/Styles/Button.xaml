@@ -56,7 +56,7 @@
                                    Background="{Binding Assets.HomeIcon}"
                                    Width="11" Height="11"
                                    Margin="0 0 5 0"/>
-                            <TextBlock Text="Silkroad Home"
+                            <TextBlock Text="Spiceroad Home"
                                        Style="{StaticResource TextBlockBaseStyle}"
                                        FontSize="{StaticResource FontSizeRegular}"
                                        HorizontalAlignment="Right"
@@ -64,7 +64,7 @@
                         </StackPanel>
                         <!-- Bottom -->
                         <TextBlock Grid.Row="1"
-                                   Text="www.silkroadonline.net"
+                                   Text="www.spiceroad.online"
                                    Style="{StaticResource TextBlockBaseStyle}"
                                    FontSize="{StaticResource FontSizeRegular}"
                                    FontWeight="DemiBold"/>

@@ -1,0 +1,27 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Dd]ebug/
+[Rr]elease/
+x86/
+x64/
+
+## VS / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## NuGet
+*.nupkg
+*.snupkg
+/packages/
+!/packages/build/
+
+## Misc
+*.log
+Thumbs.db
+.DS_Store

@@ -1,8 +1,10 @@
-﻿using SRO.Data.Gateway;
+﻿using SilkroadCommon;
+
+using System;
 
 namespace SilkroadLauncher
 {
-    public class WebNoticeViewModel : BaseViewModel
+    public class WebNoticeViewModel: BaseViewModel
     {
         #region Public Properties
         /// <summary>
@@ -30,7 +32,7 @@ namespace SilkroadLauncher
             else
                 Article = WebNotice.Article;
 
-            Date = WebNotice.Date.ToString(LauncherSettings.APP_WEBNOTICE_TIME_FORMAT);
+            Date = new DateTime(WebNotice.Year, WebNotice.Month, WebNotice.Day).ToString(LauncherSettings.APP_WEBNOTICE_TIME_FORMAT);
         }
         #endregion
     }
