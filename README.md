@@ -1,2 +1,43 @@
 # legacy-silkroad
-Legacy projects from Silkroad Online community. Mildly modernized, parked and not maintained.
+
+Archive of retired Spiceroad Silkroad projects.
+
+This repository preserves the downstream snapshots from `C:\Dev\spiceroad\legacy` while keeping upstream git history available through git subtrees.
+
+## Status
+
+No new feature work should start here. These projects are kept for build archaeology, behavior comparison, and migration reference.
+
+## Layout
+
+| Path | Description |
+| --- | --- |
+| `InstallerWinForms/` | Retired WinForms installer, based on `Komiks8457/SRO_Installer` with Spiceroad downstream changes applied on top |
+| `LauncherWPF/` | Retired WPF launcher, based on the `SilkroadLauncher/` project inside `JellyBitz/SilkroadLauncher`, with Spiceroad downstream changes applied on top |
+| `Assets/` | Archived runtime payloads used by the legacy launcher |
+
+## Provenance
+
+- `InstallerWinForms/` is a git subtree of `https://github.com/Komiks8457/SRO_Installer`.
+- `LauncherWPF/` is a git subtree built from a history-preserving split of the `SilkroadLauncher/` subdirectory inside `https://github.com/JellyBitz/SilkroadLauncher`.
+- After importing those upstream histories, the working tree was mirrored against the archived downstream folders in `C:\Dev\spiceroad\legacy` so this repository matches the retired local snapshots exactly.
+
+Detailed import notes and refresh commands live in [docs/upstreams.md](docs/upstreams.md).
+
+## Build Notes
+
+- Both archived projects target `net48` / `x86`.
+- The legacy snapshots were last maintained with Visual Studio 2022.
+- Build outputs (`bin/`, `obj/`, `Debug/`, `Release/`) are intentionally excluded from source control.
+
+## Maintenance
+
+Use [scripts/update-upstreams.ps1](scripts/update-upstreams.ps1) to refresh the subtree histories without re-deriving the workflow by hand.
+
+Typical flow:
+
+```powershell
+pwsh ./scripts/update-upstreams.ps1
+```
+
+If you need to re-apply the archived downstream layer from the original local source, mirror the folders from `C:\Dev\spiceroad\legacy` back onto this repo and review the resulting diff before committing.
